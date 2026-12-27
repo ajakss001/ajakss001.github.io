@@ -1,4 +1,5 @@
-// Для включения кнопки укажите rustoreStatus: 'available' и нужную rustoreLabel.
+// Для включения кнопки RuStore укажите rustoreStatus: 'available' и нужную rustoreLabel.
+// Для Steam укажите steam: 'https://store.steampowered.com/app/...' и steamStatus: 'available'.
 // Обложка и галерея хранятся в assets/img. Имена превью и трейлера зависят от id.
 export const games = [
   {
@@ -14,9 +15,10 @@ export const games = [
     ],
     vk: 'https://vk.ru/app54996612',
     rustore: 'https://www.rustore.ru/catalog/app/ru.morozovstudio.verifyalone',
-    rustoreStatus: 'unavailable', rustoreLabel: 'Доступно в RuStore',
+    rustoreStatus: 'coming', rustoreLabel: 'RuStore · скоро',
     privacy: 'https://ajakss001.github.io/verify-alone-privacy/',
-    cover: 'verify', shots: ['Проверка на мониторе', 'Датчик пульса', 'Сменщик в дверях', 'Игра за Сменщика', 'Вызов из диспетчерской']
+    cover: 'verify', coverSize: [1280, 720], hasTrailer: true,
+    shots: ['Проверка на мониторе', 'Датчик пульса', 'Сменщик в дверях', 'Игра за Сменщика', 'Вызов из диспетчерской']
   },
   {
     id: 'detdom', name: 'Детдом №7 · Remaster v2.0', age: '16+', genre: 'Психологический хоррор от 1-го лица',
@@ -34,11 +36,11 @@ export const games = [
     rustoreStatus: 'available', rustoreLabel: 'Скачать в RuStore',
     storeNote: 'В RuStore доступна версия 1.2.2. Скриншоты сняты в ремастере.',
     privacy: 'https://ajakss001.github.io/detdom7-privacy/',
-    cover: 'detdom-3', archive: true,
+    cover: 'detdom-3', coverSize: [1280, 720], hasTrailer: true, archive: true,
     shots: ['Спальня на втором этаже', 'Четверо друзей', 'Потревоженный в коридоре', 'Спор с существом', 'Керосинка в подвале', 'За стеной']
   },
   {
-    id: '2359', name: '23:59', age: '16+', genre: 'Новогодний хоррор',
+    id: '2359', name: '23:59', age: '18+', genre: 'Новогодний хоррор',
     status: 'released', badge: 'В RuStore и VK Играх',
     tagline: '31 декабря время застыло в 23:58. В домофон звонит Дед Мороз.',
     about: 'Пять глав спуска по обычной советской панельке в застывшую новогоднюю ночь. Когда он уже внутри, нельзя бежать. Приходится закрыть глаза и слушать, как по лестнице волокут мешок.',
@@ -51,9 +53,9 @@ export const games = [
     vk: 'https://vk.ru/app54985187',
     rustore: 'https://www.rustore.ru/catalog/app/ru.game2359.laststrike',
     rustoreStatus: 'available', rustoreLabel: 'Скачать в RuStore',
-    storeNote: 'Возрастная маркировка в RuStore 18+.',
     privacy: 'https://ajakss001.github.io/2359-privacy/',
-    cover: '2359', portrait: true, shots: ['Сервированный стол', 'На площадке восьмого этажа', 'Гость в комнате', 'Застывший ужин', 'Взгляд в глазок', 'Дед Мороз у двери']
+    cover: '2359', coverSize: [1280, 960], hasTrailer: true, portrait: true,
+    shots: ['Сервированный стол', 'На площадке восьмого этажа', 'Гость в комнате', 'Застывший ужин', 'Взгляд в глазок', 'Дед Мороз у двери']
   },
   {
     id: 'race', name: 'Тачка мечты', age: '12+', genre: 'Аркадные гонки',
@@ -67,9 +69,25 @@ export const games = [
     ],
     vk: 'https://vk.ru/app54828895',
     rustore: 'https://www.rustore.ru/catalog/app/ru.morozovstudio.tachkamechty',
-    rustoreStatus: 'unavailable', rustoreLabel: 'Скачать в RuStore',
+    rustoreStatus: 'coming', rustoreLabel: 'RuStore · скоро',
     privacy: 'https://ajakss001.github.io/tachka-mechty-privacy/',
-    cover: 'race-1', shots: ['Ночной заезд', 'Гараж и улучшения', 'Переключение передач']
+    cover: 'race-1', coverSize: [1024, 512], hasTrailer: true,
+    shots: ['Ночной заезд', 'Гараж и улучшения', 'Переключение передач']
+  },
+  {
+    id: 'echo', name: 'ЭХО', age: '18+', genre: 'Психологический 3D-хоррор · ПК',
+    status: 'development', badge: 'Только в Steam · Скоро', featured: true,
+    steamOnly: true, steamStatus: 'coming', steam: '',
+    tagline: 'Зажигалка в левой руке, 9×19 в правой. Не оглядывайся, что бы ни звало тебя за спиной.',
+    about: 'Мрачный психологический хоррор от первого лица на Godot 4 с авторским ASCII-дизерингом. Бункер, мокрая ночная улица и пустой детский сад — три акта, где каждый выстрел и каждый взгляд назад меняют финал.',
+    features: [
+      'Авторский визуал с ASCII-дизерингом, живым огнём зажигалки и объёмным звуком.',
+      'Три сюжетных акта и четыре концовки с деревом решений.',
+      'Полная поддержка русского и английского языков, режим мягких вспышек.',
+      'Отдельная ПК-версия — готовится эксклюзивно для Steam.'
+    ],
+    cover: 'echo', coverSize: [1280, 720], hasTrailer: false,
+    shots: ['Акт I · Шлюз Лота', 'Бункер · Зажигалка и 9×19', 'Акт II · Мокрая улица', 'Телефон в переулке', 'Квартира №7 · Дневник', 'Зал свидетелей']
   },
   {
     id: 'dead', name: 'Dead Perimeter', age: '18+', genre: 'Extraction-шутер / Выживание · ПК',
@@ -82,7 +100,8 @@ export const games = [
       'Больше 40 роликов открытого девлога в TikTok @deadperimeter.'
     ],
     devlog: 'https://www.tiktok.com/@deadperimeter',
-    cover: 'dead-1', portrait: true, shots: ['Город после заражения', 'Геймплей от первого лица', 'Обложка саундтрека'],
+    cover: 'dead-1', coverSize: [1280, 1280], hasTrailer: true, portrait: true,
+    shots: ['Ключевой арт Dead Perimeter', 'Бой от первого лица', 'ПНВ и голографический прицел'],
     tracks: [{ title: 'Main Menu', file: 'main-menu' }, { title: 'Strangers', file: 'strangers' }]
   }
 ];

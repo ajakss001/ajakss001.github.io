@@ -32,15 +32,37 @@ document.addEventListener('keydown', e => {
 matchMedia('(max-width: 820px)').addEventListener('change', () => menu(false));
 
 function platforms(g) {
-  if (g.devlog) return link(g.devlog, 'Дневник в TikTok '+icon('up-right'), 'button primary');
-  const store = g.rustoreStatus === 'available'
+  if (g.steamOnly) {
+    return g.steam && g.steamStatus === 'available'
+      ? link(g.steam, icon('steam') + (g.steamLabel || 'Страница в Steam'), 'button store primary')
+      : `<span class="button store store--soon">${icon('steam')}${g.badge || 'Только в Steam · Скоро'}</span>`;
+  }
+  if (g.devlog) return link(g.devlog, 'Дневник в TikTok ' + icon('up-right'), 'button primary');
+  const ruLive = g.rustoreStatus === 'available' && !!g.rustore;
+  const store = ruLive
     ? link(g.rustore, icon('ru') + g.rustoreLabel, 'button store primary')
-    : `<button disabled class="button store">${icon('ru')}RuStore · пока недоступно</button>`;
-  return store + link(g.vk, icon('vk') + 'Играть в VK Игры', 'button store');
+    : `<span class="button store store--soon">${icon('ru')}${g.rustoreLabel || 'RuStore · скоро'}</span>`;
+  const vk = g.vk
+    ? link(g.vk, icon('vk') + 'Играть в VK Игры', `button store${ruLive ? '' : ' primary'}`)
+    : '';
+  return store + vk;
 }
 
 function gameCard(g) {
-  const size = {verify:[1280,720],detdom:[1280,720],'2359':[1280,960],race:[1024,512],dead:[1280,1280]}[g.id];
+  const size = g.coverSize || [1280, 720];
+  const hasTrailer = g.hasTrailer !== false;
+  const coverControls = hasTrailer
+    ? `<button class="trailer" aria-label="Смотреть трейлер · ${g.name}">
+        <img src="${picture(g.cover)}" width="${size[0]}" height="${size[1]}" loading="lazy" alt="">
+        <video class="loop" muted loop playsinline preload="none" aria-hidden="true"></video>
+        <span class="watch"><span>${icon('play')}</span>Смотреть трейлер</span>
+      </button>
+      <button class="preview" aria-pressed="false" aria-label="Включить превью без звука">${icon('play')}<span>Превью</span></button>`
+    : `<button class="trailer trailer--gallery" aria-label="Открыть скриншоты · ${g.name}">
+        <img src="${picture(g.cover)}" width="${size[0]}" height="${size[1]}" loading="lazy" alt="">
+        <span class="watch"><span>${icon('gallery')}</span>Смотреть скриншоты</span>
+      </button>`;
+
   return `<article class="game" id="game-${g.id}" aria-labelledby="title-${g.id}">
     <div class="info">
       <div class="meta"><span class="badge ${g.featured?'hot':''}">${g.badge}</span><span class="age">${g.age}</span></div>
@@ -49,14 +71,7 @@ function gameCard(g) {
       <p class="tagline">${g.tagline}</p>
     </div>
     <div class="media">
-      <div class="cover">
-        <button class="trailer" aria-label="Смотреть трейлер · ${g.name}">
-          <img src="${picture(g.cover)}" width="${size[0]}" height="${size[1]}" loading="lazy" alt="">
-          <video class="loop" muted loop playsinline preload="none" aria-hidden="true"></video>
-          <span class="watch"><span>${icon('play')}</span>Смотреть трейлер</span>
-        </button>
-        <button class="preview" aria-pressed="false" aria-label="Включить превью без звука">${icon('play')}<span>Превью</span></button>
-      </div>
+      <div class="cover">${coverControls}</div>
       <div class="shots">${g.shots.map((s,i) => `<button data-shot="${i}" aria-label="Открыть снимок ${i+1} · ${s}"><img loading="lazy" width="320" height="180" src="${picture(shot(g,i)+'-sm')}" alt="${s}"></button>`).join('')}</div>
       ${g.tracks ? `<div class="ost"><span class="mono">Саундтрек</span><div class="tracks">${g.tracks.map((t,i)=>`<button data-track="${i}" aria-pressed="false">${icon('play')}${t.title}</button>`).join('')}</div><audio hidden controls preload="none" aria-label="Саундтрек Dead Perimeter"></audio></div>` : ''}
     </div>
@@ -75,32 +90,34 @@ $('#releases').textContent = games.filter(g=>g.status==='released').length;
 $('#upcoming').textContent = games.filter(g=>g.status==='development').length;
 $('#total').textContent = digits(games.length);
 $('#story').innerHTML = `<p>${studio.intro}</p><p>${studio.process}</p><p class="owner">${studio.owner}</p>`;
-$('#portfolio').href = studio.portfolio;
 $('#docs').insertAdjacentHTML('afterbegin',games.filter(g=>g.privacy).map(g => link(g.privacy, g.name + icon('up-right'))).join(''));
 $('#channels').innerHTML = [
-  ['Почта', 'mailto:'+studio.email, studio.email],
+  ['VK', studio.vkGroupUrl, 'Сообщество студии'],
   ['Telegram', studio.telegram, '@NOSTYLI5T'],
   ['TikTok', studio.tiktok, '@deadperimeter'],
-  ['VK', studio.vkGroupUrl, 'Группа студии']
+  ['Почта', 'mailto:'+studio.email, studio.email]
 ].filter(([,url])=>url).map(([name,url,value])=>link(url,`<span>${name}</span>${value}${icon('up-right')}`)).join('');
 
 let preview = null;
 function stopPreview() {
   if (!preview) return;
   const video = $('.loop',preview);
-  video.pause();
+  if (video) video.pause();
   preview.classList.remove('previewing');
   const toggle = $('.preview',preview);
-  toggle.setAttribute('aria-pressed','false');
-  toggle.setAttribute('aria-label','Включить превью без звука');
-  toggle.innerHTML = icon('play')+'<span>Превью</span>';
+  if (toggle) {
+    toggle.setAttribute('aria-pressed','false');
+    toggle.setAttribute('aria-label','Включить превью без звука');
+    toggle.innerHTML = icon('play')+'<span>Превью</span>';
+  }
   preview = null;
 }
 async function startPreview(card,g) {
-  if (viewer.open || document.hidden || card.hidden || preview===card) return;
+  if (g.hasTrailer === false || viewer.open || document.hidden || card.hidden || preview===card) return;
+  const video = $('.loop',card);
+  if (!video) return;
   stopPreview();
   preview = card;
-  const video = $('.loop',card);
   video.muted = true;
   if (!video.src) video.src = `assets/video/${g.id}-loop.mp4`;
   try {
@@ -108,9 +125,11 @@ async function startPreview(card,g) {
     if (preview!==card) return;
     card.classList.add('previewing');
     const toggle = $('.preview',card);
-    toggle.setAttribute('aria-pressed','true');
-    toggle.setAttribute('aria-label','Остановить превью');
-    toggle.innerHTML = icon('pause')+'<span>Стоп</span>';
+    if (toggle) {
+      toggle.setAttribute('aria-pressed','true');
+      toggle.setAttribute('aria-label','Остановить превью');
+      toggle.innerHTML = icon('pause')+'<span>Стоп</span>';
+    }
   } catch { if (preview===card && video.paused) stopPreview(); }
 }
 const visibility = 'IntersectionObserver' in window ? new IntersectionObserver(entries=>{
@@ -119,20 +138,24 @@ const visibility = 'IntersectionObserver' in window ? new IntersectionObserver(e
 const music = $('audio');
 let track = null;
 function updateAudio(){
+  if (!music) return;
   for(const b of all('[data-track]')) {
     const playing = track===b && !music.paused;
     b.setAttribute('aria-pressed',String(playing));
     $('use',b).setAttribute('href',playing?'#pause':'#play');
   }
 }
-for (const e of ['play','pause','ended']) music.addEventListener(e,updateAudio);
+if (music) {
+  for (const e of ['play','pause','ended']) music.addEventListener(e,updateAudio);
+}
 function playTrack(b,g) {
+  if (!music) return;
   if (track===b && !music.paused) { music.pause(); return; }
   if (track!==b) {
     track=b;
     const t=g.tracks[b.dataset.track];
     music.src = 'assets/audio/'+t.file+'.mp3';
-    music.setAttribute('aria-label','Dead Perimeter · '+t.title);
+    music.setAttribute('aria-label', g.name + ' · ' + t.title);
     music.hidden=false;
   }
   music.play().catch(updateAudio);
@@ -151,9 +174,10 @@ function showShot(i) {
   $('#caption').textContent = image.alt;
 }
 function openViewer(g,btn,i) {
-  stopPreview(); music.pause();
+  stopPreview();
+  if (music) music.pause();
   current=g; opener=btn;
-  const film = i===undefined;
+  const film = i===undefined && g.hasTrailer !== false;
   viewer.classList.toggle('film',film);
   viewer.classList.toggle('portrait',film && !!g.portrait);
   $('#viewer-name').textContent = g.name;
@@ -168,7 +192,7 @@ function openViewer(g,btn,i) {
     v.src = 'assets/video/'+g.id+'-trailer.mp4';
     screenBox.replaceChildren(v);
     v.play().catch(()=>{if (viewer.open && v.isConnected) $('#caption').textContent='Нажмите на плеер для воспроизведения';});
-  } else showShot(i);
+  } else showShot(i ?? 0);
   $('#close').focus({preventScroll:true});
 }
 function closeViewer(){
@@ -201,16 +225,23 @@ screenBox.addEventListener('touchend',e=>{
 games.forEach(g=>{
   const card = document.getElementById('game-'+g.id);
   const cover = $('.cover',card);
-  visibility?.observe(cover);
-  cover.addEventListener('pointerenter',e=>{
-    if(hover.matches && !reduced.matches && e.pointerType==='mouse') startPreview(card,g);
-  });
-  cover.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse' && preview===card)stopPreview();});
-  $('.preview',card).onclick=()=>preview===card?stopPreview():startPreview(card,g);
-  $('.trailer',card).onclick=e=>openViewer(g,e.currentTarget);
+  const trailerBtn = $('.trailer',card);
+  if (g.hasTrailer !== false) {
+    visibility?.observe(cover);
+    cover.addEventListener('pointerenter',e=>{
+      if(hover.matches && !reduced.matches && e.pointerType==='mouse') startPreview(card,g);
+    });
+    cover.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse' && preview===card)stopPreview();});
+    const prevBtn = $('.preview',card);
+    if (prevBtn) prevBtn.onclick=()=>preview===card?stopPreview():startPreview(card,g);
+    trailerBtn.onclick=e=>openViewer(g,e.currentTarget);
+  } else {
+    trailerBtn.onclick=e=>openViewer(g,e.currentTarget,0);
+  }
   for (const b of all('[data-shot]',card)) b.onclick=()=>openViewer(g,b,Number(b.dataset.shot));
   for (const b of all('[data-track]',card)) b.onclick=()=>playTrack(b,g);
 });
+
 for(const button of all('[data-filter]')) button.onclick=()=>{
   const filter=button.dataset.filter;
   for(const b of all('[data-filter]'))b.setAttribute('aria-pressed',String(button===b));
@@ -218,57 +249,55 @@ for(const button of all('[data-filter]')) button.onclick=()=>{
   let total=0;
   for(const game of games) {
     const card=document.getElementById('game-'+game.id);
-    const show = filter==='all' || (filter==='vk' && !!game.vk) ||
-      (filter==='rustore' && game.rustoreStatus==='available') || game.status===filter;
+    const show = filter==='all' ||
+      (filter==='vk' && !!game.vk) ||
+      (filter==='rustore' && game.rustoreStatus==='available') ||
+      (filter==='steam' && (!!game.steamOnly || !!game.steam)) ||
+      game.status===filter;
     card.hidden=!show;
     if(show) total++;
-    else if(card.contains(music))music.pause();
+    else if(music && card.contains(music)) music.pause();
   }
   $('#total').textContent=digits(total);
   $('#matches').textContent='Игр в подборке: '+total;
+  refresh();
 };
+
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){stopPreview(); music.pause(); $('video',screenBox)?.pause();}
+  if(document.hidden){stopPreview(); music?.pause(); $('video',screenBox)?.pause();}
 });
 reduced.addEventListener('change',stopPreview);
 
-
-// Reveal each section just once. No hidden content if observers are unavailable.
+// Guarantee single active nav link and zero permanently hidden sections on fast scroll/jump.
 const scene = $('.scene');
 const sections = all('main > section[id]');
+const navLinks = all('nav a');
 let queued = false;
 function scrollFrame() {
   queued = false;
   const y = window.scrollY;
   const header = $('.header').offsetHeight;
-  const bottom = y + innerHeight >= document.documentElement.scrollHeight - 2;
-  const active = bottom ? sections.at(-1) : sections.filter(s=>s.offsetTop<=y+header+50).at(-1);
-  if (!reduced.matches) scene.style.setProperty('--depth', Math.min(24, Math.max(0,y)*.045)+'px');
-  else scene.style.removeProperty('--depth');
-  for (const a of all('nav a')) {
-    if (a.hash==='#'+active?.id) a.setAttribute('aria-current','location');
+  const bottom = y + innerHeight >= document.documentElement.scrollHeight - 4;
+  let active = null;
+  if (bottom) {
+    active = sections.at(-1);
+  } else {
+    for (const s of sections) {
+      if (s.getBoundingClientRect().top <= header + 96) active = s;
+    }
+  }
+  if (!reduced.matches && scene) scene.style.setProperty('--depth', Math.min(24, Math.max(0,y)*.045)+'px');
+  else if (scene) scene.style.removeProperty('--depth');
+  for (const a of navLinks) {
+    if (active && a.hash === '#' + active.id) a.setAttribute('aria-current','location');
     else a.removeAttribute('aria-current');
   }
 }
 function refresh() {
-  if (!queued) { queued=true;requestAnimationFrame(scrollFrame); }
+  if (!queued) { queued=true; requestAnimationFrame(scrollFrame); }
 }
-const reveals='IntersectionObserver' in window ? new IntersectionObserver(entries=>{
-  for (const entry of entries) if (entry.isIntersecting) {
-    entry.target.classList.remove('pending');
-    reveals.unobserve(entry.target);
-  }
-},{rootMargin:'0px 0px 48px'}) : null;
-if (reveals && !reduced.matches) {
-  for(const item of all('.game,.about-copy,.columns')) if (item.getBoundingClientRect().top>innerHeight) {
-    item.classList.add('pending');
-    reveals.observe(item);
-  }
-}
-reduced.addEventListener('change',()=>{
-  if(reduced.matches){reveals?.disconnect();all('.pending').forEach(el=>el.classList.remove('pending'));}
-  refresh();
-});
-window.addEventListener('scroll',refresh,{passive:true});
-window.addEventListener('resize',refresh);
+reduced.addEventListener('change', refresh);
+window.addEventListener('scroll', refresh, {passive:true});
+window.addEventListener('resize', refresh);
+window.addEventListener('hashchange', refresh);
 refresh();
