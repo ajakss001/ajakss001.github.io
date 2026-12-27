@@ -36,7 +36,7 @@ export const games = [
     rustoreStatus: 'available', rustoreLabel: 'Скачать в RuStore',
     storeNote: 'В RuStore доступна версия 1.2.2. Скриншоты сняты в ремастере.',
     privacy: 'https://ajakss001.github.io/detdom7-privacy/',
-    cover: 'detdom-3', coverSize: [1280, 720], hasTrailer: true, archive: true,
+    cover: 'detdom-3', coverSize: [1280, 720], hasTrailer: true,
     shots: ['Спальня на втором этаже', 'Четверо друзей', 'Потревоженный в коридоре', 'Спор с существом', 'Керосинка в подвале', 'За стеной']
   },
   {
