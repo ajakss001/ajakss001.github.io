@@ -50,11 +50,11 @@ nav a:hover::after,nav a[aria-current]::after{transform:scaleX(1)}
 .burger{display:none}
 .hero{position:relative;isolation:isolate;overflow:hidden;border-bottom:1px solid var(--line)}
 .scene{position:absolute;inset:0;z-index:-2;container-type:size;overflow:hidden}
-.scene picture{position:absolute;display:block;width:max(109%,240cqh);max-width:145%;left:56%;top:50%;transform:translate(-33.75%,-50%);height:auto;aspect-ratio:1920/823}
+.scene picture{position:absolute;display:block;width:max(125%,245cqh);max-width:none;left:0;top:50%;transform:translate(0,-50%);height:auto;aspect-ratio:1920/823}
 .scene img{position:absolute;max-width:none;width:100%;height:100%}
 .scene::after{content:"";position:absolute;inset:0;background:
- linear-gradient(90deg,#050506 0%,#050506 19.5%,rgba(5,5,6,.96) 25%,rgba(5,5,6,.78) 36%,rgba(5,5,6,.06) 57%,transparent 75%),
- linear-gradient(0deg,#050506 0%,rgba(5,5,6,.82) 9%,transparent 38%,transparent 77%,rgba(5,5,6,.38))}
+ linear-gradient(90deg,rgba(5,5,6,.74) 0%,rgba(5,5,6,.44) 30%,rgba(5,5,6,.12) 56%,transparent 76%),
+ linear-gradient(0deg,#050506 0%,rgba(5,5,6,.72) 10%,transparent 36%,transparent 78%,rgba(5,5,6,.32))}
 .hero-body{min-height:clamp(660px,calc(100svh - var(--header)),920px);display:grid;grid-template-rows:1fr auto}
 .hero-copy{align-self:center;padding:58px 0 65px}
 .mono,.eyebrow,.location,.facts span,.meta,.genre,h4,#counter{font:400 12px/1.4 var(--mono);letter-spacing:.075em;text-transform:uppercase}
@@ -193,8 +193,8 @@ dialog[open]{display:grid;grid-template-rows:78px minmax(0,1fr) 58px}
   .facts{gap:5vw}
   .lead{max-width:370px}
   .actions a{padding-inline:16px;gap:10px}
-  .scene picture{left:57%}
-  .scene::after{background:linear-gradient(90deg,#050506 0%,#050506 20.5%,#050506ce 34%,transparent 62%),linear-gradient(0deg,#050506 0%,#050506b8 13%,transparent 43%,transparent 81%,#05050660)}
+  .scene picture{left:0;width:max(135%,245cqh)}
+  .scene::after{background:linear-gradient(90deg,rgba(5,5,6,.78) 0%,rgba(5,5,6,.46) 36%,transparent 70%),linear-gradient(0deg,#050506 0%,rgba(5,5,6,.74) 12%,transparent 40%,transparent 80%,rgba(5,5,6,.35))}
   footer{flex-wrap:wrap}
   .foot-links{order:1;width:100%}
 }
@@ -202,7 +202,7 @@ dialog[open]{display:grid;grid-template-rows:78px minmax(0,1fr) 58px}
   .hero-body{min-height:clamp(640px,86svh,740px)}
   .actions{width:265px}
   .actions a{width:100%;justify-content:space-between}
-  .scene picture{width:148%;max-width:none;left:57%}
+  .scene picture{width:155%;max-width:none;left:0}
   .facts .location{display:none}
   .facts{justify-content:space-between}
   .game{grid-template-columns:46% 50%}
@@ -223,8 +223,8 @@ dialog[open]{display:grid;grid-template-rows:78px minmax(0,1fr) 58px}
   nav a::after{content:"↘";position:static;background:none;height:auto;width:auto;transform:none;color:var(--ash)}
   .hero-body{min-height:700px}
   .hero-copy{padding:52px 0}
-  .scene picture{left:56%;width:150%;max-width:none;height:auto;aspect-ratio:1920/823;top:43%}
-  .scene::after{background:linear-gradient(90deg,#050506 9%,#050506aa 30%,transparent 72%),linear-gradient(0deg,#050506 7%,#050506ac 42%,transparent 62%,#050506 95%)}
+  .scene picture{left:0;width:165%;max-width:none;height:auto;aspect-ratio:1920/823;top:43%;transform:translate(0,-50%)}
+  .scene::after{background:linear-gradient(90deg,rgba(5,5,6,.78) 6%,rgba(5,5,6,.46) 34%,transparent 72%),linear-gradient(0deg,#050506 7%,rgba(5,5,6,.62) 40%,transparent 64%,rgba(5,5,6,.88) 95%)}
   .game{display:flex;flex-direction:column;gap:24px}
   .game>div{width:100%}
   .info{order:0}.media{order:1}.description{order:2}
