@@ -155,7 +155,7 @@ footer span,.foot-links{color:#afaea9}
 .foot-links{gap:12px 24px}
 .modal{overflow:hidden}
 dialog{color:var(--ink);border:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;background:transparent}
-dialog::backdrop{background:rgba(3,3,4,.985)}
+dialog::backdrop{background:#030304}
 dialog[open]{display:grid;grid-template-rows:78px minmax(0,1fr) 58px}
 .viewer-top,.stage{width:100%;padding:0 max(24px,4vw)}
 .viewer-top{gap:22px}

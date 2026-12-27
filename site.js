@@ -1,5 +1,5 @@
-import { games } from './data/games.js';
-import { studio } from './data/studio.js';
+import { games } from './data/games.js?v=2';
+import { studio } from './data/studio.js?v=2';
 
 const $ = (q, root = document) => root.querySelector(q);
 const all = (q, root = document) => [...root.querySelectorAll(q)];
